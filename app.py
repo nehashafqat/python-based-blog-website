@@ -56,7 +56,7 @@ def register():
  if request.method=="POST":
   u=request.form.get("username","").strip(); e=request.form.get("email","").strip().lower(); pw=request.form.get("password","")
   if not re.fullmatch(r"[A-Za-z0-9_]{3,40}",u): flash("Username must be 3–40 letters, numbers, or underscores.","danger")
-  elif not re.fullmatch(r"[^@\\s]+@[^@\\s]+\\.[^@\\s]+",e): flash("Enter a valid email address.","danger")
+  elif not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+",e): flash("Enter a valid email address.","danger")
   elif len(pw)<8: flash("Password must be at least 8 characters.","danger")
   elif User.query.filter(db.or_(User.username==u,User.email==e)).first(): flash("Username or email already exists.","danger")
   else:
@@ -131,7 +131,7 @@ def titles():
  if len(topic)<3:return jsonify(error="Enter a topic or some blog content first."),400
  try:
   result=ai("Suggest 5 engaging blog titles, one per line, no numbering. Topic: "+topic)
-  if result:return jsonify(suggestions=[x.strip(" -*0123456789.\\t") for x in result.splitlines() if x.strip()][:5],source="ai")
+  if result:return jsonify(suggestions=[x.strip(" -*0123456789.\t") for x in result.splitlines() if x.strip()][:5],source="ai")
  except (requests.RequestException,KeyError,ValueError):app.logger.exception("AI title request failed");return jsonify(error="AI service unavailable. Check your AI settings."),502
  words=re.findall(r"[A-Za-z0-9']+",topic); phrase=" ".join(words[:9]).title() or "Your Next Story"
  return jsonify(suggestions=[f"The Story Behind {phrase}",f"What You Should Know About {phrase}",f"A Beginner's Guide to {phrase}",f"Lessons Learned from {phrase}",f"Exploring {phrase}"],source="built-in")
@@ -142,7 +142,7 @@ def tags():
  if len(content)<20:return jsonify(error="Write at least 20 characters before generating tags."),400
  try:
   result=ai("Suggest 5 to 8 relevant short tags, comma-separated only. Content: "+content)
-  if result:return jsonify(tags=[x.strip().lstrip("#") for x in re.split(r"[,\\n]",result) if x.strip()][:8],source="ai")
+  if result:return jsonify(tags=[x.strip().lstrip("#") for x in re.split(r"[,\n]",result) if x.strip()][:8],source="ai")
  except (requests.RequestException,KeyError,ValueError):app.logger.exception("AI tag request failed");return jsonify(error="AI service unavailable. Check your AI settings."),502
  stop={"this","that","with","from","have","your","about","there","their","will","would","could","should","into","when","what","where","which","while","been","were","they","them","then","than","also","very","just","more","some","such","only","over","under","each","because","through","after","before","these","those","blog"}
  counts={}
