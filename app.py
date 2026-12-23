@@ -84,7 +84,7 @@ def register():
         password = request.form.get("password", "")
         if not re.fullmatch(r"[A-Za-z0-9_]{3,40}", username):
             flash("Username must be 3–40 letters, numbers, or underscores.", "danger")
-        elif not re.fullmatch(r"[^@\\s]+@[^@\\s]+\\.[^@\\s]+", email):
+        elif not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
             flash("Enter a valid email address.", "danger")
         elif len(password) < 8:
             flash("Password must contain at least 8 characters.", "danger")
@@ -212,7 +212,7 @@ def generate_titles():
     try:
         result = get_ai_response("Suggest 5 engaging blog titles, one per line, without numbering. Topic: " + topic)
         if result:
-            suggestions = [line.strip(" -*0123456789.\\t") for line in result.splitlines() if line.strip()][:5]
+            suggestions = [line.strip(" -*0123456789.\t") for line in result.splitlines() if line.strip()][:5]
             return jsonify(suggestions=suggestions, source="ai")
     except (requests.RequestException, KeyError, ValueError):
         app.logger.exception("AI title generation failed")
@@ -233,7 +233,7 @@ def generate_tags():
     try:
         result = get_ai_response("Suggest 5 to 8 relevant short blog tags, comma-separated only. Content: " + content)
         if result:
-            tags = [item.strip().lstrip("#") for item in re.split(r"[,\\n]", result) if item.strip()][:8]
+            tags = [item.strip().lstrip("#") for item in re.split(r"[,\n]", result) if item.strip()][:8]
             return jsonify(tags=tags, source="ai")
     except (requests.RequestException, KeyError, ValueError):
         app.logger.exception("AI tag generation failed")
