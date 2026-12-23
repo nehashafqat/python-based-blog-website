@@ -249,8 +249,11 @@ def generate_tags():
 def not_found(error):
     return render_template("404.html"), 404
 
-with app.app_context():
-    db.create_all()
+@app.before_request
+def ensure_database_tables():
+    if not app.extensions.get("blog_database_ready"):
+        db.create_all()
+        app.extensions["blog_database_ready"] = True
 
 if __name__ == "__main__":
     app.run(debug=os.getenv("FLASK_DEBUG", "false").lower() == "true")
